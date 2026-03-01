@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AI Tools{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- ====== Hero Section ====== -->
+    <section class="hero">
+        <h1>Discover the Best <span class="gradient-text">AI Tools</span></h1>
+        <p>Explore trending Artificial Intelligence tools — from chatbots to image generators, code assistants to
+            research engines. Stay ahead of the AI revolution.</p>
+
+        <!-- Search Bar -->
+        <form method="GET" action="{% url 'aitools:tool_list' %}">
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" name="q" class="search-input"
+                    placeholder="Search AI tools by name, company, or description..." value="{{ query }}">
+                <button type="submit" class="search-btn">Search</button>
+            </div>
+        </form>
+
+        <!-- Filter Pills -->
+        <div class="filter-pills">
+            <a href="{% url 'aitools:tool_list' %}"
+                class="filter-pill {% if not selected_category and not trending_only %}active{% endif %}">All Tools</a>
+            {% for cat in categories %}
+            <a href="{% url 'aitools:tool_list' %}?category={{ cat.slug }}"
+                class="filter-pill {% if selected_category == cat.slug %}active{% endif %}">
+                {{ cat.icon }} {{ cat.name }}
+            </a>
+            {% endfor %}
+            <a href="{% url 'aitools:tool_list' %}?trending=1"
+                class="filter-pill {% if trending_only %}active{% endif %}">🔥 Trending</a>
+        </div>
+    </section>
+
+    <!-- ====== Stats Bar ====== -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <span class="stat-number" data-target="{{ total_count }}">{{ total_count }}</span>
+            <span class="stat-label">AI Tools</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number" data-target="{{ categories|length }}">{{ categories|length }}</span>
+            <span class="stat-label">Categories</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number" data-target="{{ tools|length }}">{{ tools|length }}</span>
+            <span class="stat-label">Results</span>
+        </div>
+    </div>
+
+    <!-- ====== Tools Section ====== -->
+    <section>
+        <div class="section-header">
+            <h2>
+                {% if query %}
+                Search Results for "{{ query }}"
+                {% elif selected_category %}
+                {{ selected_category|title }} Tools
+                {% elif trending_only %}
+                🔥 Trending AI Tools
+                {% else %}
+                All AI Tools
+                {% endif %}
+            </h2>
+        </div>
+
+        {% if tools %}
+        <div class="tools-grid">
+            {% for tool in tools %}
+            <a href="{% url 'aitools:tool_detail' tool.slug %}" class="tool-card" style="text-decoration:none;">
+                {% if tool.is_trending %}
+                <span class="trending-badge">🔥 Trending</span>
+                {% endif %}
+                <div class="tool-card-header">
+                    <div class="tool-logo">
+                        {% if tool.logo_url %}
+                        <img src="{{ tool.logo_url }}" alt="{{ tool.name }} logo">
+                        {% else %}
+                        🤖
+                        {% endif %}
+                    </div>
+                    <div>
+                        <div class="tool-card-title">{{ tool.name }}</div>
+                        <div class="tool-card-company">{{ tool.company }}</div>
+                    </div>
+                </div>
+                <div class="tool-card-desc">{{ tool.description|truncatewords:25 }}</div>
+                <div class="tool-card-footer">
+                    <span class="tool-card-category">{{ tool.category.name }}</span>
+                    <span class="tool-card-rating" data-rating="{{ tool.rating }}">★ {{ tool.rating }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="icon">🔍</span>
+            <h3>No tools found</h3>
+            <p>Try adjusting your search or filter criteria.</p>
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

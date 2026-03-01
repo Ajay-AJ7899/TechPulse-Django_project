@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ tool.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="tool-detail fade-in-up">
+
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="{% url 'aitools:tool_list' %}">Home</a>
+            <span class="separator">›</span>
+            <a href="{% url 'aitools:tool_list' %}?category={{ tool.category.slug }}">{{ tool.category.name }}</a>
+            <span class="separator">›</span>
+            <span>{{ tool.name }}</span>
+        </div>
+
+        <!-- Tool Header -->
+        <div class="tool-detail-header">
+            <div class="tool-detail-logo">
+                {% if tool.logo_url %}
+                <img src="{{ tool.logo_url }}" alt="{{ tool.name }}">
+                {% else %}
+                🤖
+                {% endif %}
+            </div>
+            <div class="tool-detail-info">
+                <h1>{{ tool.name }}</h1>
+                <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">by <strong>{{ tool.company }}</strong>
+                </p>
+                <div class="tool-detail-meta">
+                    <span class="meta-chip category">{{ tool.category.name }}</span>
+                    {% if tool.is_trending %}
+                    <span class="meta-chip trending">🔥 Trending</span>
+                    {% endif %}
+                    <span class="meta-chip">★ {{ tool.rating }}/5.0</span>
+                    <span class="meta-chip">Added {{ tool.created_at|date:"M d, Y" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div class="tool-detail-body">
+            <h2>About {{ tool.name }}</h2>
+            <p>{{ tool.description|linebreaksbr }}</p>
+            {% if tool.website %}
+            <a href="{{ tool.website }}" target="_blank" rel="noopener" class="visit-btn">
+                🌐 Visit Website →
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Related News -->
+        {% if related_news %}
+        <div class="tool-detail-body">
+            <h2>📰 Related News Articles</h2>
+            {% for article in related_news %}
+            <div class="sidebar-item" style="padding: 12px 0;">
+                <span class="dot"></span>
+                <div>
+                    <a href="{% url 'technews:news_detail' article.slug %}"
+                        style="font-weight: 600; color: var(--text-primary);">
+                        {{ article.title }}
+                    </a>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
+                        {{ article.source }} · {{ article.published_date|date:"M d, Y" }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Similar Tools -->
+        {% if similar_tools %}
+        <div style="margin-top: 2rem;">
+            <div class="section-header">
+                <h2>Similar Tools</h2>
+            </div>
+            <div class="tools-grid">
+                {% for stool in similar_tools %}
+                <a href="{% url 'aitools:tool_detail' stool.slug %}" class="tool-card" style="text-decoration:none;">
+                    {% if stool.is_trending %}
+                    <span class="trending-badge">🔥 Trending</span>
+                    {% endif %}
+                    <div class="tool-card-header">
+                        <div class="tool-logo">
+                            {% if stool.logo_url %}
+                            <img src="{{ stool.logo_url }}" alt="{{ stool.name }}">
+                            {% else %}
+                            🤖
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div class="tool-card-title">{{ stool.name }}</div>
+                            <div class="tool-card-company">{{ stool.company }}</div>
+                        </div>
+                    </div>
+                    <div class="tool-card-desc">{{ stool.description|truncatewords:15 }}</div>
+                    <div class="tool-card-footer">
+                        <span class="tool-card-category">{{ stool.category.name }}</span>
+                        <span class="tool-card-rating">★ {{ stool.rating }}</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

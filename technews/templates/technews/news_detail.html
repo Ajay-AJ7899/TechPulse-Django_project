@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="news-detail fade-in-up">
+
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="{% url 'aitools:tool_list' %}">Home</a>
+            <span class="separator">›</span>
+            <a href="{% url 'technews:news_list' %}">Tech News</a>
+            <span class="separator">›</span>
+            <span>{{ article.title|truncatewords:6 }}</span>
+        </div>
+
+        <!-- Article Header -->
+        <div class="news-detail-header">
+            <div class="source-label">{{ article.source }}</div>
+            <h1>{{ article.title }}</h1>
+            <div class="news-detail-meta">
+                <span>📅 {{ article.published_date|date:"F d, Y" }}</span>
+                {% if article.source_url %}
+                <span>·</span>
+                <a href="{{ article.source_url }}" target="_blank" rel="noopener">Read original →</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Article Image -->
+        {% if article.image_url %}
+        <div class="news-detail-image">
+            <img src="{{ article.image_url }}" alt="{{ article.title }}">
+        </div>
+        {% endif %}
+
+        <!-- Article Content -->
+        <div class="news-detail-content">
+            <p>{{ article.content|linebreaksbr }}</p>
+
+            <!-- Related Tools -->
+            {% if article.related_tools.all %}
+            <div class="related-tools-section">
+                <h3>🤖 Related AI Tools</h3>
+                <div class="related-tools-list">
+                    {% for tool in article.related_tools.all %}
+                    <a href="{% url 'aitools:tool_detail' tool.slug %}" class="related-tool-chip">
+                        {{ tool.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Recent Articles -->
+        {% if recent_articles %}
+        <div style="margin-top: 2rem;">
+            <div class="section-header">
+                <h2>More News</h2>
+                <a href="{% url 'technews:news_list' %}" class="view-all">View all →</a>
+            </div>
+            <div class="news-grid">
+                {% for art in recent_articles|slice:":3" %}
+                <a href="{% url 'technews:news_detail' art.slug %}" class="news-card"
+                    style="text-decoration:none;color:inherit;">
+                    <div class="news-card-image">
+                        {% if art.image_url %}
+                        <img src="{{ art.image_url }}" alt="{{ art.title }}">
+                        {% else %}
+                        <div
+                            style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:var(--bg-secondary);">
+                            📰</div>
+                        {% endif %}
+                    </div>
+                    <div class="news-card-body">
+                        <div class="news-card-source">{{ art.source }}</div>
+                        <div class="news-card-title">{{ art.title }}</div>
+                        <div class="news-card-excerpt">{{ art.content|truncatewords:15 }}</div>
+                        <div class="news-card-footer">
+                            <span class="news-card-date">{{ art.published_date|date:"M d, Y" }}</span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

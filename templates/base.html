@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TechPulse — Explore trending AI tools and global tech news in one centralized intelligence portal.">
+    <title>{% block title %}TechPulse{% endblock %} | AI Intelligence Portal</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ====== Navbar ====== -->
+<nav class="navbar">
+    <div class="navbar-inner">
+        <a href="{% url 'aitools:tool_list' %}" class="navbar-brand">
+            <span class="logo-icon">⚡</span>
+            TechPulse
+        </a>
+        <button class="menu-toggle" aria-label="Toggle navigation">☰</button>
+        <ul class="navbar-nav">
+            <li><a href="{% url 'aitools:tool_list' %}" {% if request.path == '/' %}class="active"{% endif %}>🏠 Home</a></li>
+            <li><a href="{% url 'aitools:tool_list' %}" {% if '/tools' in request.path %}class="active"{% endif %}>🤖 AI Tools</a></li>
+            <li><a href="{% url 'technews:news_list' %}" {% if '/news' in request.path %}class="active"{% endif %}>📰 Tech News</a></li>
+            <li><a href="{% url 'aitools:tool_create' %}">➕ Add Tool</a></li>
+            <li><a href="{% url 'admin:index' %}">⚙️ Admin</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- ====== Main Content ====== -->
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ====== Footer ====== -->
+<footer class="footer">
+    <div class="container">
+        <p>⚡ <strong>TechPulse</strong> — AI Tools & Global Tech News Intelligence Portal</p>
+        <div class="footer-links">
+            <a href="{% url 'aitools:tool_list' %}">AI Tools</a>
+            <a href="{% url 'technews:news_list' %}">Tech News</a>
+            <a href="{% url 'aitools:tool_create' %}">Submit a Tool</a>
+            <a href="{% url 'admin:index' %}">Admin</a>
+        </div>
+        <p style="margin-top: 0.75rem; font-size: 0.75rem;">Built with Django &amp; ❤️ — © 2026 TechPulse</p>
+    </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
